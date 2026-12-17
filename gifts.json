@@ -1,0 +1,10 @@
+[
+{"match":"Rose","icon":"star","name":"Gül","min":1},
+{"match":"Finger Heart","icon":"heart","name":"Kalp","min":5},
+{"match":"Doughnut","icon":"donut","name":"Donut","min":30},
+{"match":"Hand Hearts","icon":"music","name":"Sazcı","min":100,"role":"saz"},
+{"match":"Corgi","icon":"horn","name":"Zurnacı","min":299,"role":"zurna"},
+{"match":"Galaxy","icon":"drum","name":"Davulcu","min":1000,"role":"davul"},
+{"match":"Lion","icon":"crown","name":"Aslan","min":29999},
+{"match":"Universe","icon":"rocket","name":"Evren","min":34999}
+]

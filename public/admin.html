@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Yönetim · Halay Studio</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:radial-gradient(900px 500px at 10% -10%,#4b1d8f 0,transparent 60%),radial-gradient(800px 500px at 100% 0,#9b1d5a 0,transparent 55%),#0d0718;padding:16px calc(16px + env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));padding-top:calc(16px + env(safe-area-inset-top,0px))}
+.w{max-width:680px;margin:auto;display:grid;gap:14px}h1{margin:0;font-size:24px;display:flex;align-items:center;gap:8px}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px}
+h2{margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;display:flex;align-items:center;gap:6px}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.3);color:#fff;font-size:16px;margin-bottom:8px;min-width:0}
+input[type=checkbox]{width:auto;margin:0}label.ck{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:flex-start}.row>*{flex:1}.row>button{flex:none}
+button{padding:12px 16px;border:0;border-radius:12px;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,#ff4d8d,#8b5cf6);cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+button.s{background:rgba(255,255,255,.14)}button.sm{padding:8px 12px;font-size:13px}button:active{transform:scale(.96)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:rgba(255,255,255,.12);font-size:14px;padding:9px 12px}.chips button.on{background:linear-gradient(135deg,#ff4d8d,#8b5cf6)}
+.acc{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)}.acc:first-of-type{border-top:0}.acc .n{flex:1;min-width:0}.acc b{display:block;overflow:hidden;text-overflow:ellipsis}.acc small{opacity:.65;font-size:12px}
+.dot{width:10px;height:10px;border-radius:50%;background:#888;flex:none}.dot.on{background:#3ddc84;box-shadow:0 0 8px #3ddc84}.dot.wait{background:#ffb703}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.1);font-size:13px}
+ol{margin:0;padding-left:18px;line-height:1.8;font-size:14px;opacity:.92}code{background:rgba(0,0,0,.35);padding:1px 6px;border-radius:6px;word-break:break-all}
+#out{font-size:13px;color:#ffb703;margin-top:6px;min-height:1em;word-break:break-word}.hint{font-size:12.5px;opacity:.65;margin:2px 0 8px}
+.hide{display:none!important}
+.gf{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)}.gf input,.gf select{margin:0}
+.lb{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px}.lb b{width:22px;opacity:.7}.lb span{flex:1;overflow:hidden;text-overflow:ellipsis}
+</style></head><body><div class="w">
+<div class="row" style="align-items:center"><h1 data-ico="settings" data-sz="26"><span>Yönetim</span></h1><span class="pill" style="flex:none"><i class="dot" id="dot"></i><span id="st">…</span></span></div>
+
+<div class="card"><h2 data-ico="shield" data-sz="15">Yönetici anahtarı</h2><div class="row"><input id="k" type="password" placeholder="Sunucu açılırken ekranda yazan anahtar" autocomplete="off"><button onclick="login()" data-ico="check" data-sz="16">Giriş</button></div><div id="out"></div></div>
+
+<div class="card"><h2 data-ico="plug" data-sz="15">TikTok hesapları (aynı anda birden fazla)</h2>
+<div class="row"><input id="u" placeholder="@kullanıcı_adı" autocapitalize="off" autocorrect="off"><button onclick="conn()" data-ico="plus" data-sz="16">Bağlan</button></div>
+<div class="hint">Yayın kapalıysa sorun değil: yayın açılınca otomatik bağlanır. Kopunca kendini yeniden bağlar.</div><div id="accs"></div></div>
+
+<div class="card"><h2 data-ico="link" data-sz="15">Yayın linki oluştur</h2>
+<div class="row"><select id="la"></select><select id="lt"><option value="live">Tek link: uzaktan kontrol (önerilen)</option><option value="halay">Yalnız Halay</option><option value="vs">Sabit karşılaşma</option><option value="rc">Sabit yarış</option></select></div>
+<div class="row"><select id="li" class="hide"></select><select id="le" class="hide"></select></div>
+<div class="row" id="lauto"><input id="ld" type="number" min="0.5" step="0.5" value="4" placeholder="dakika"><select id="lo"><option value="">Hepsi</option><option value="vs">Yalnız karşılaşma</option><option value="rc">Yalnız yarış</option><option value="halay">Yalnız halay</option></select></div>
+<label class="ck"><input type="checkbox" id="lm"> Demo hediyeleri ekle (test için)</label><label class="ck"><input type="checkbox" id="ll"> Hafif mod (zayıf telefon / ekran kaydı için)</label><label class="ck"><input type="checkbox" id="lq"> Sessiz (ses efektleri kapalı)</label>
+<input id="lo2" readonly><div class="row"><button class="s" onclick="cp()" data-ico="copy" data-sz="16">Kopyala</button><button class="s" onclick="op()" data-ico="send" data-sz="16">Aç</button></div>
+<div class="hint">Tek link bir kez OBS/TikTok'a eklenir; sahneyi aşağıdaki "Sahne" kartından uzaktan değiştirirsin. İki hesap için iki ayrı link üret: şablon aynı da olabilir, farklı da. Her link yalnız kendi hesabının hediyelerini gösterir.</div></div>
+
+<div class="card"><h2 data-ico="gift" data-sz="15">Test (seçili hesap)</h2><div class="chips" id="tg" style="margin-bottom:10px"></div><div class="chips" id="g"></div>
+<div class="chips" style="margin-top:10px"><button class="sm" onclick="chat('kırmızı')">Yorum: kırmızı</button><button class="sm" onclick="chat('mavi')">Yorum: mavi</button><button class="sm" onclick="ev('like')" data-ico="heart" data-sz="14">Beğeni</button><button class="sm" onclick="ev('follow')" data-ico="user" data-sz="14">Takip</button><button class="sm" onclick="ev('share')" data-ico="send" data-sz="14">Paylaşım</button><button class="sm" id="dm" onclick="demo()" data-ico="play" data-sz="14">Otomatik demo</button></div></div>
+
+<div class="card"><h2 data-ico="loop" data-sz="15">Sahne · uzaktan değiştir (seçili hesap)</h2>
+<div class="row"><select id="st_t"><option value="vs">Karşılaşma</option><option value="rc">Yarış</option><option value="halay">Halay</option></select><select id="st_i"></select></div>
+<div class="row"><select id="st_e"></select><button onclick="scene()" data-ico="play" data-sz="16">Şimdi aç</button></div>
+<div class="row"><button class="s" onclick="sceneRand()" data-ico="loop" data-sz="16">Rastgele</button><button class="s" onclick="sceneAuto()" data-ico="pause" data-sz="16">Otomatiğe dön</button></div>
+<div class="hint" id="st_cur"></div><div class="hint">Çalışması için yayında <b>Tek link</b> (live.html) kullanılmalı.</div></div>
+
+<div class="card"><h2 data-ico="trophy" data-sz="15">Turnuva (seçili hesap)</h2>
+<div class="row"><input id="tr_n" type="number" min="1" max="20" value="5" placeholder="tur sayısı"><input id="tr_m" type="number" min="0.5" step="0.5" value="4" placeholder="tur dakikası"></div>
+<div class="row"><button onclick="tourGo(true)" data-ico="play" data-sz="16">Başlat</button><button class="s" onclick="tourGo(false)" data-ico="pause" data-sz="16">Durdur</button></div>
+<div class="hint">Her tur rastgele bir şablon. Tur birincisi sonraki turda şampiyon olur (taç + bonus). Puan = turnuva boyunca atılan elmas.</div><div class="hint" id="tr_cur"></div></div>
+
+<div class="card"><h2 data-ico="crown" data-sz="15">Liderlik (seçili hesap)</h2>
+<div class="chips" id="lbt" style="margin-bottom:8px"><button class="on" onclick="lbSet('day')">Gün</button><button onclick="lbSet('week')">Hafta</button><button onclick="lbSet('all')">Tüm zamanlar</button></div>
+<div id="lbl"></div><div class="row" style="margin-top:8px"><button class="s sm" onclick="lbReset()" data-ico="x" data-sz="14">Bu listeyi sıfırla</button></div>
+<div class="hint">Yalnız gerçek TikTok hediyeleri sayılır (test ve demo sayılmaz). Gün sonu otomatik sıfırlanır.</div></div>
+
+<div class="card"><h2 data-ico="gift" data-sz="15">Hediye tablosu</h2>
+<div class="hint">Her satır: TikTok'taki hediye adı (İngilizce), ekranda görünecek ad, ikon, en az elmas, rol. Eşleşmeyen hediye elmas sayısına göre en yakın satırı kullanır.</div>
+<div id="gf"></div><datalist id="tkg"></datalist>
+<div class="row" style="margin-top:8px"><button class="s sm" onclick="gfAdd()" data-ico="plus" data-sz="14">Satır ekle</button><button class="s sm" onclick="gfTik()" data-ico="gift" data-sz="14">TikTok listesini getir</button><button onclick="gfSave()" data-ico="check" data-sz="16">Kaydet</button></div></div>
+
+<div class="card"><h2 data-ico="music" data-sz="15">Şarkı · public/music</h2><select id="s"></select><div class="row"><button onclick="song(1)" data-ico="play" data-sz="16">Çal</button><button class="s" onclick="song(0)" data-ico="pause" data-sz="16">Durdur</button></div></div>
+
+<div class="card"><h2 data-ico="chart" data-sz="15">Kurulum (kısa)</h2><ol><li>Node.js 18+ olan sunucuya yükle: <code>npm install</code></li><li><code>node server.js</code> (anahtar ekranda yazar)</li><li>Burada anahtarı gir, hesabı <b>Bağlan</b></li><li>Link oluştur, TikTok'a / OBS'ye ekle</li></ol></div>
+</div>
+<script src="themes.js"></script><script src="icons.js"></script>
+<script>
+const $=s=>document.querySelector(s),S=Studio,E=S.esc;let ST={accounts:[]},tg='',sig='',dm=false;
+try{$('#k').value=localStorage.getItem('hk')||''}catch(_){}
+const api=(p,b)=>fetch('/api/'+p,{method:b===undefined?'GET':'POST',headers:{'content-type':'application/json','x-key':$('#k').value},body:b===undefined?undefined:JSON.stringify(b)}).then(r=>r.json()).catch(()=>({error:'sunucuya ulaşılamadı'}));
+const say=t=>$('#out').textContent=t||'';
+function login(){api('auth',{}).then(o=>{if(o.ok){say('Giriş tamam.');try{localStorage.setItem('hk',$('#k').value)}catch(_){}}else say(o.error)})}
+function conn(){const u=$('#u').value.trim();if(!u)return say('Kullanıcı adını yaz.');say('Bağlanıyor…');api('connect',{user:u}).then(o=>{say(o.error||'');$('#u').value='';apply(o)})}
+function drop(u){api('disconnect',{user:u}).then(apply)}
+function song(on){api('song',{room:tg,file:on?$('#s').value:null}).then(o=>say(o.error||''))}
+function chat(t){api('chat',{room:tg,text:t}).then(o=>say(o.error||''))}
+function demo(){const a=ST.accounts.find(x=>x.user===tg);dm=!(a?a.demo:dm);api('demo',{room:tg,on:dm}).then(o=>{say(o.error||'');apply(o)})}
+function apply(o){if(o&&o.accounts){ST=o;render()}}
+function render(){
+ const a=ST.accounts,s=JSON.stringify(a.map(x=>x.user));
+ const lst=a.length?a.map(x=>'<div class="acc"><i class="dot '+(x.live?'on':'wait')+'"></i><div class="n"><b>@'+E(x.user)+'</b><small>'+E(x.status)+(x.clients?' · '+x.clients+' açık sayfa':'')+'</small></div><button class="s sm" onclick="drop(\''+E(x.user)+'\')">Kaldır</button></div>').join(''):'<div class="hint">Henüz hesap yok.</div>';
+ $('#accs').innerHTML=lst;
+ const on=a.filter(x=>x.live).length;$('#st').textContent=a.length?on+'/'+a.length+' hesap canlı':(ST.lib===false?'kütüphane yok':'hesap yok');$('#dot').className='dot '+(on?'on':'');
+ if(ST.lib===false)say('tiktok-live-connector kurulu değil: '+(ST.libErr||'')+' (npm install çalıştır). Test ve demo yine çalışır.');
+ if(s!==sig){sig=s;if(tg&&!a.some(x=>x.user===tg))tg='';
+  $('#tg').innerHTML='<button class="'+(tg===''?'on':'')+'" onclick="pick(\'\')">Varsayılan</button>'+a.map(x=>'<button class="'+(tg===x.user?'on':'')+'" onclick="pick(\''+E(x.user)+'\')">@'+E(x.user)+'</button>').join('');
+  const pl=$('#la').value;$('#la').innerHTML='<option value="">Hesap: varsayılan</option>'+a.map(x=>'<option value="'+E(x.user)+'">@'+E(x.user)+'</option>').join('');if(a.some(x=>x.user===pl))$('#la').value=pl;link()}
+ const cur=a.find(x=>x.user===tg);$('#dm').innerHTML=S.ico(cur&&cur.demo?'pause':'play',14)+' Otomatik demo';
+ const sc=cur&&cur.scene;$('#st_cur').textContent='Şu an: '+(!sc?'otomatik mod':sc.mode==='vs'?'karşılaşma · '+(VS[sc.i]||[])[0]:sc.mode==='rc'?'yarış · '+(RC[sc.i]||[])[0]:sc.mode==='halay'?'halay':'otomatik mod');
+ const tr=cur&&cur.tour;$('#tr_cur').textContent=tr&&tr.on?'Tur '+tr.round+'/'+tr.rounds+(tr.gap?' (ara)':' · kalan '+Math.floor(tr.left/60)+':'+String(tr.left%60).padStart(2,'0'))+(tr.champ?' · şampiyon: '+tr.champ:'')+(tr.standings&&tr.standings.length?' · 1. '+tr.standings[0].user+' ('+tr.standings[0].pts+')':''):(tr&&tr.finished?'Turnuva bitti.':'Turnuva kapalı.');
+}
+function pick(u){tg=u;sig='';render();lbLoad()}
+let GF=[];const ICS=()=>Object.keys(S.IC).sort();
+function loadGifts(){fetch('/api/gifts').then(r=>r.json()).then(g=>{GF=g;gfRender();$('#g').innerHTML=g.map((x,i)=>'<button onclick="api(\'gift\',{room:tg,i:'+i+'}).then(o=>say(o.error||\'\'))">'+S.ico(x.icon,16)+' '+E(x.name)+' · '+x.min+'</button>').join('')})}
+function gfRender(){const ic=ICS();$('#gf').innerHTML=GF.map((x,i)=>'<div class="gf"><input list="tkg" placeholder="TikTok adı (Rose)" value="'+E(x.match||'')+'" oninput="GF['+i+'].match=this.value"><input placeholder="Görünen ad" value="'+E(x.name)+'" oninput="GF['+i+'].name=this.value">'+
+ '<select onchange="GF['+i+'].icon=this.value">'+ic.map(k=>'<option'+(k===x.icon?' selected':'')+'>'+k+'</option>').join('')+'</select><input type="number" min="0" placeholder="en az elmas" value="'+(x.min||0)+'" oninput="GF['+i+'].min=+this.value">'+
+ '<select onchange="GF['+i+'].role=this.value||undefined"><option value="">rol yok</option>'+['saz','zurna','davul'].map(k=>'<option'+(k===x.role?' selected':'')+'>'+k+'</option>').join('')+'</select><button class="s sm" onclick="GF.splice('+i+',1);gfRender()">Sil</button></div>').join('')}
+function gfAdd(){GF.push({match:'',name:'Yeni',icon:'gift',min:1});gfRender()}
+function gfSave(){api('gifts',{gifts:GF}).then(o=>{say(o.error||'Hediyeler kaydedildi ('+o.count+').');if(!o.error)loadGifts()})}
+function gfTik(){api('tiktok-gifts',{room:tg}).then(o=>{if(o.error)return say(o.error);$('#tkg').innerHTML=o.map(x=>'<option value="'+E(x.name)+'">'+x.dia+' elmas</option>').join('');say(o.length+' hediye adı yüklendi: "TikTok adı" alanında öneri olarak çıkar.')})}
+loadGifts();
+fetch('/api/songs').then(r=>r.json()).then(a=>$('#s').innerHTML=a.map(f=>'<option>'+E(f)+'</option>').join('')||'<option value="">(klasör boş)</option>');
+/* sahne / turnuva / liderlik / olay testi */
+$('#st_e').innerHTML=ENV.map((e,i)=>'<option value="'+i+'">'+E(e.n)+'</option>').join('');
+function stFill(){const t=$('#st_t').value,L=t==='vs'?VS:t==='rc'?RC:[];$('#st_i').classList.toggle('hide',!L.length);$('#st_e').classList.toggle('hide',t==='halay');$('#st_i').innerHTML=L.map((x,i)=>'<option value="'+i+'">'+E(x[0])+'</option>').join('')}
+$('#st_t').addEventListener('input',stFill);stFill();
+function scene(){const t=$('#st_t').value;api('scene',{room:tg,scene:t==='halay'?{mode:'halay'}:{mode:t,i:+$('#st_i').value,env:+$('#st_e').value}}).then(o=>{say(o.error||'Sahne gönderildi.');apply(o)})}
+function sceneRand(){api('scene',{room:tg,scene:{mode:Math.random()<.5?'vs':'rc',i:Math.random()*25|0,env:Math.random()*10|0}}).then(o=>{say(o.error||'Rastgele sahne gönderildi.');apply(o)})}
+function sceneAuto(){api('scene',{room:tg,scene:null}).then(o=>{say(o.error||'Otomatik moda dönüldü.');apply(o)})}
+function tourGo(on){api('tour',{room:tg,on,rounds:+$('#tr_n').value||5,minutes:+$('#tr_m').value||4}).then(o=>{say(o.error||(on?'Turnuva başladı.':'Turnuva durdu.'));apply(o)})}
+function ev(t){api('event',{room:tg,type:t,count:30}).then(o=>say(o.error||''))}
+let lbP='day';
+function lbSet(p){lbP=p;[...$('#lbt').children].forEach((b,i)=>b.classList.toggle('on',['day','week','all'][i]===p));lbLoad()}
+function lbLoad(){fetch('/api/top?room='+encodeURIComponent(tg)+'&p='+lbP+'&n=10').then(r=>r.json()).then(a=>$('#lbl').innerHTML=a.length?a.map((x,i)=>'<div class="lb"><b>'+(i+1)+'</b><span>@'+E(x.user)+'</span>'+S.ico('gem',14)+' '+x.dia+'</div>').join(''):'<div class="hint">Henüz hediye yok.</div>').catch(()=>{})}
+function lbReset(){if(confirm('Bu liste sıfırlansın mı?'))api('top/reset',{room:tg,p:lbP}).then(()=>lbLoad())}
+lbLoad();setInterval(lbLoad,5000);
+/* link oluşturucu */
+$('#le').innerHTML='<option value="">Ortam: rastgele</option>'+ENV.map((e,i)=>'<option value="'+i+'">'+E(e.n)+'</option>').join('');
+function link(){const t=$('#lt').value;$('#li').classList.toggle('hide',t!=='vs'&&t!=='rc');$('#le').classList.toggle('hide',t==='halay');$('#lauto').classList.toggle('hide',t!=='live');
+ if(t==='vs'||t==='rc'){const L=t==='vs'?VS:RC,v=$('#li').value;$('#li').innerHTML=L.map((x,i)=>'<option value="'+i+'">'+E(x[0])+'</option>').join('');$('#li').value=v&&+v<L.length?v:'0'}
+ const p=new URLSearchParams(),u=$('#la').value,env=$('#le').value;if(u)p.set('u',u);
+ if(t==='live'){if(+$('#ld').value&&+$('#ld').value!==4)p.set('dk',$('#ld').value);if($('#lo').value)p.set('only',$('#lo').value);if(env!=='')p.set('env',env)}
+ if($('#lm').checked)p.set('demo','');if($('#ll').checked)p.set('lite','');if($('#lq').checked)p.set('sfx','0');
+ const q=p.toString().replace(/(demo|lite)=(&|$)/g,'$1$2'),b=location.origin;
+ $('#lo2').value=t==='live'?b+'/live.html'+(q?'?'+q:''):t==='halay'?b+'/halay.html'+(q?'?'+q:''):b+'/index.html'+(q?'?'+q:'')+'#'+t+'-'+($('#li').value||0)+'-'+(env||0)}
+['la','lt','li','le','ld','lo','lm','ll','lq'].forEach(i=>$('#'+i).addEventListener('input',link));link();
+function cp(){const v=$('#lo2').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>say('Kopyalandı.'),()=>{$('#lo2').select();say('Seçildi: uzun basıp kopyala.')})}
+function op(){window.open($('#lo2').value,'_blank')}
+const poll=()=>api('state').then(apply);poll();setInterval(poll,3000);
+</script></body></html>

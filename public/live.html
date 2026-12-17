@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Canlı Yayın</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity 1.2s}iframe.on{opacity:1}</style></head><body>
+<script src="themes.js"></script><script src="icons.js"></script><script src="shared.js"></script>
+<script>
+/* TEK LINK: OBS / TikTok LIVE Studio'ya bir kez ekle -> /live.html?u=hesap
+   Sahneyi yonetim panelinden uzaktan degistirirsin. Panelden secim yoksa otomatik mod doner.
+   Istege bagli: &dk=4 (otomatik mod suresi), &only=vs,rc,halay, &env=0-9, &lite, &sfx=0, &vol=0.6, &demo */
+const Q=new URLSearchParams(location.search),rnd=n=>Math.random()*n|0;
+const pass=['u','demo','lite','sfx','vol'].filter(k=>Q.has(k)).map(k=>k+'='+encodeURIComponent(Q.get(k))).join('&'),qs=pass?'?'+pass:'';
+const valid=s=>(s||'').split(',').filter(k=>['vs','rc','halay'].includes(k));
+let cfg={dk:Math.max(.5,+Q.get('dk')||4),only:valid(Q.get('only')),env:Q.get('env')!==null&&Q.get('env')!==''?+Q.get('env'):null};
+let cur=null,last='',timer=null,started=false,lastT=0;
+const urlFor=(k,i,e)=>k==='halay'?'halay.html'+qs:'index.html'+qs+'#'+k+'-'+(i%(k==='vs'?VS.length:RC.length))+'-'+(e%10);
+function one(){const e=cfg.env!==null?cfg.env:rnd(ENV.length),r=Math.random(),k=cfg.only.length?cfg.only[rnd(cfg.only.length)]:r<.2?'halay':r<.6?'vs':'rc';return urlFor(k,rnd(k==='vs'?VS.length:RC.length),e)}
+function pick(){let u,n=0;do{u=one()}while(u===last&&++n<20);return u}
+function show(u){last=u;const f=document.createElement('iframe');f.allow='autoplay';f.src=u;document.body.appendChild(f);
+  f.onload=()=>{requestAnimationFrame(()=>f.classList.add('on'));if(cur&&cur!==f){const o=cur;o.classList.remove('on');setTimeout(()=>{o.src='about:blank';o.remove()},1400)}cur=f}}
+function apply(sc){if(sc&&sc.t&&sc.t===lastT)return;clearInterval(timer);timer=null;lastT=sc?sc.t||0:0;
+  if(sc&&sc.mode&&sc.mode!=='auto'){show(urlFor(sc.mode,sc.i|0,sc.env|0));return}
+  if(sc){cfg={dk:sc.dk||cfg.dk,only:valid(sc.only),env:sc.env!==undefined?+sc.env:cfg.env}}
+  show(pick());timer=setInterval(()=>show(pick()),cfg.dk*60000)}
+Studio.on(m=>{if(m.type==='scene'){started=true;apply(m.scene)}});
+setTimeout(()=>{if(!started){started=true;apply(null)}},700);
+</script></body></html>

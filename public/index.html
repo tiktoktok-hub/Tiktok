@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Halay Studio · 500 3D Şablon</title><style>
+html,body{margin:0;min-height:100%}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:radial-gradient(1000px 500px at 10% -10%,#4b1d8f 0,transparent 60%),radial-gradient(800px 500px at 100% 0,#9b1d5a 0,transparent 55%),#0d0718}
+body.g{height:100%;overflow:hidden;background:#000}body:not(.g) .gm{display:none!important}body.g #menu{display:none}
+#menu{max-width:1100px;margin:auto;padding:20px}#menu h1{margin:0;font-size:28px}#menu h1 span{background:linear-gradient(90deg,#ff4d8d,#ffb703);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{opacity:.65;font-size:14px;margin:6px 0 0}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip,#q{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;border-radius:99px;padding:8px 14px;font-size:14px;cursor:pointer;outline:0}.chip.on{background:linear-gradient(135deg,#ff4d8d,#8b5cf6);border-color:transparent}
+#menu h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin:22px 0 10px}
+.g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.g2 a{color:#fff;text-decoration:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px}.g2 b{display:block;font-size:30px}.g2 small{opacity:.6}
+#back{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);padding:10px 14px;border:0;border-radius:14px;color:#fff;font-weight:700;background:rgba(255,255,255,.18);backdrop-filter:blur(12px)}
+
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+.glass{background:rgba(255,255,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.2);border-radius:16px}
+#hud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+#hud>div{padding:8px 14px;font-weight:700;font-size:14px}#score{font-size:18px}
+#feed{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:85%}
+#feed div{padding:6px 12px;font-size:13px;animation:in .3s}
+#msg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(30px,9vw,80px);font-weight:900;text-shadow:0 4px 30px #000;pointer-events:none;opacity:0;transition:opacity .3s}
+@keyframes in{from{transform:translateX(-16px);opacity:0}to{transform:none;opacity:1}}
+</style></head><body>
+<div id="menu"><h1 data-ico="flame" data-sz="30"><span>Halay Studio</span></h1><p class="sub" id="cnt"></p><div class="bar" id="env"></div><div class="bar"><input id="q" placeholder="Şablon ara…"></div>
+<h2 data-ico="flame" data-sz="15">Özel</h2><div class="g2" id="sp"></div><h2 data-ico="swords" data-sz="15">Karşılaşma · hediye ile topu it</h2><div class="g2" id="vs"></div><h2 data-ico="flag" data-sz="15">Yarış · hediye hız verir</h2><div class="g2" id="rc"></div></div>
+<div id="hud" class="gm"><div class="glass" id="ttl"></div><div class="glass" id="score"></div></div><div id="feed" class="gm"></div><div id="msg" class="gm"></div><button id="back" class="gm" onclick="location.hash=''" data-ico="menu" data-sz="16">Şablonlar</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="themes.js"></script>
+<script>const G=/^(vs|rc)-\d+-\d+$/.test(location.hash.slice(1));if(G)document.body.className='g';addEventListener('hashchange',()=>location.reload());</script>
+<script src="icons.js"></script><script src="shared.js"></script>
+<script>(()=>{if(G)return;const $=s=>document.getElementById(s),S=Studio;let e=0;
+const card=(href,ic,name,sub)=>'<a href="'+href+'"><b>'+S.ico(ic,34)+'</b>'+name+'<br><small>'+sub+'</small></a>',qs=S.acc?'?u='+encodeURIComponent(S.acc):'';
+function draw(){const q=$('q').value.toLowerCase(),f=a=>a.map((t,i)=>[t,i]).filter(x=>x[0][0].toLowerCase().includes(q));
+ $('env').innerHTML=ENV.map((v,i)=>'<span class="chip '+(i==e?'on':'')+'" data-i="'+i+'">'+v.n+'</span>').join('');
+ $('sp').innerHTML=card('halay.html'+qs,'users','Halay','3D halay, hediye = oyuncu')+card('auto.html'+qs,'loop','Otomatik Mod','şablonlar kendi döner')+card('admin.html','settings','Yönetim','hesaplar, link, test');
+ $('vs').innerHTML=f(VS).map(([t,i])=>card('#vs-'+i+'-'+e,t[t.length-1],t[0],ENV[e].n)).join('');
+ $('rc').innerHTML=f(RC).map(([t,i])=>card('#rc-'+i+'-'+e,t[t.length-1],t[0]+' yarışı',ENV[e].n)).join('');
+ $('cnt').textContent=(VS.length+RC.length)*ENV.length+' şablon · '+(VS.length+RC.length)+' tema × '+ENV.length+' ortam'+(S.acc?' · hesap: @'+S.acc:'')}
+$('env').onclick=x=>{if(x.target.dataset.i){e=+x.target.dataset.i;draw()}};$('q').oninput=draw;draw()})();
+</script>
+<script src="kit.js"></script><script src="arenas1.js"></script><script src="arenas2.js"></script><script src="arenas3.js"></script><script src="racers.js"></script><script src="game.js"></script></body></html>
